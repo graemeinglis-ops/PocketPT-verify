@@ -4,7 +4,7 @@ const app = express();
 app.use(express.json());
 
 // Change this to a long random string and keep it secret
-const SHARED_SECRET = "pocketpt-secret-2026-change-me";
+const SHARED_SECRET = "pocketpt-secret-2026-emmarubybarcelona7/4/26";
 
 // In-memory store for demo (use a database in production)
 const tokens = new Map();
