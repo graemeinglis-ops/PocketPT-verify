@@ -22,8 +22,8 @@ app.post('/get-purchase-token', (req, res) => {
     return res.status(400).json({ error: 'userId required' });
   }
 
-  // Create a short-lived token (30 minutes)
-  const token = crypto.randomBytes(32).toString('hex');
+  // Create a short-lived UUID token (30 minutes)
+  const token = crypto.randomUUID();
   tokens.set(token, { userId, expires: Date.now() + 30 * 60 * 1000 });
 
   console.log('Issued token for user:', userId);
