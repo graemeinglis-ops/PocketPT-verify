@@ -3,37 +3,39 @@ const crypto = require('crypto');
 const app = express();
 app.use(express.json());
 
-// Change this to a long random string and keep it secret
-const SHARED_SECRET = "emmarubybarcelona7/4/26";
+const SHARED_SECRET = "your-current-secret-here";
 
-// In-memory store for demo (use a database in production)
 const tokens = new Map();
 
-// Endpoint for BuildAI backend to request a token
 app.post('/get-purchase-token', (req, res) => {
+  console.log('--- /get-purchase-token called ---');
+  console.log('Headers:', req.headers);
+  console.log('Body:', req.body);
+
   const { secret, userId } = req.body;
 
   if (secret !== SHARED_SECRET) {
-    console.log('Invalid secret');
+    console.log('SECRET MISMATCH');
+    console.log('Received secret:', secret);
+    console.log('Expected secret:', SHARED_SECRET);
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
   if (!userId) {
+    console.log('Missing userId');
     return res.status(400).json({ error: 'userId required' });
   }
 
-  // Create a short-lived UUID token (30 minutes)
   const token = crypto.randomUUID();
   tokens.set(token, { userId, expires: Date.now() + 30 * 60 * 1000 });
 
   console.log('Issued token for user:', userId);
+  console.log('Token:', token);
   res.json({ token });
 });
 
-// Endpoint the native app calls after purchase
 app.post('/verify-apple-purchase', (req, res) => {
   const { transactionId, productId, token } = req.body;
-
   console.log('Received purchase:', { transactionId, productId, token });
 
   if (!token || !tokens.has(token)) {
@@ -50,11 +52,7 @@ app.post('/verify-apple-purchase', (req, res) => {
   const userId = tokenData.userId;
   console.log('Token valid for user:', userId);
 
-  // TODO: Verify the transaction with Apple’s App Store Server API
-  // Then unlock the membership for userId
-
-  // For now, accept it
-  tokens.delete(token); // one-time use
+  tokens.delete(token);
   res.json({ success: true, userId });
 });
 
