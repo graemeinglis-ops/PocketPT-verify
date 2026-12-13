@@ -9,10 +9,16 @@ const tokens = new Map();
 
 app.post('/get-purchase-token', (req, res) => {
   console.log('--- /get-purchase-token called ---');
-  console.log('Headers:', req.headers);
   console.log('Body:', req.body);
 
-  const { secret, userId } = req.body;
+  let { secret, userId } = req.body;
+
+  // Strip surrounding quotes if present
+  if (typeof secret === 'string') {
+    secret = secret.replace(/^"|"$/g, '');
+  }
+
+  console.log('Cleaned secret:', secret);
 
   if (secret !== SHARED_SECRET) {
     console.log('SECRET MISMATCH');
