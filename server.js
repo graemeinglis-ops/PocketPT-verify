@@ -4,6 +4,8 @@ const app = express();
 app.use(express.json());
 
 const SHARED_SECRET = "pocketpt-secret-2026-emmarubybarcelona7/4/26";
+const WEBHOOK_SECRET = "apple-membership-webhook-secret-2026"; // Match this in BuildAI
+const WEBHOOK_URL = "https://www.buildai.space/api/apps/ATh4RDs6uf6Y2he8SVU6/functions/appleMembershipWebhook";
 
 const tokens = new Map();
 
@@ -13,7 +15,6 @@ app.post('/get-purchase-token', (req, res) => {
 
   let { secret, userId } = req.body;
 
-  // Strip surrounding quotes if present
   if (typeof secret === 'string') {
     secret = secret.replace(/^"|"$/g, '');
   }
@@ -40,7 +41,7 @@ app.post('/get-purchase-token', (req, res) => {
   res.json({ token });
 });
 
-app.post('/verify-apple-purchase', (req, res) => {
+app.post('/verify-apple-purchase', async (req, res) => {
   const { transactionId, productId, token } = req.body;
   console.log('Received purchase:', { transactionId, productId, token });
 
@@ -58,8 +59,31 @@ app.post('/verify-apple-purchase', (req, res) => {
   const userId = tokenData.userId;
   console.log('Token valid for user:', userId);
 
-  tokens.delete(token);
-  res.json({ success: true, userId });
+  // Call BuildAI webhook to unlock membership
+  try {
+    const webhookResponse = await fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Webhook-Secret': WEBHOOK_SECRET
+      },
+      body: JSON.stringify({ userId, productId })
+    });
+
+    const webhookResult = await webhookResponse.json();
+    console.log('Webhook response:', webhookResult);
+
+    if (webhookResponse.ok && webhookResult.success) {
+      tokens.delete(token);
+      return res.json({ success: true, userId });
+    } else {
+      console.log('Webhook failed');
+      return res.json({ success: false, error: 'Webhook failed' });
+    }
+  } catch (error) {
+    console.log('Webhook error:', error);
+    return res.json({ success: false, error: 'Webhook error' });
+  }
 });
 
 const port = process.env.PORT || 3000;
