@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const app = express();
 app.use(express.json());
 
-const SHARED_SECRET = "your-current-secret-here";
+const SHARED_SECRET = EmmaRubyBarcelona;
 
 const tokens = new Map();
 
