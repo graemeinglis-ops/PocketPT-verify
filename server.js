@@ -3,7 +3,7 @@ const crypto = require('crypto');
 const app = express();
 app.use(express.json());
 
-const SHARED_SECRET = "EmmaRubyBarcelona";
+const SHARED_SECRET = "pocketpt-secret-2026-emmarubybarcelona7/4/26";
 
 const tokens = new Map();
 
